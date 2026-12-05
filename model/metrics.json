@@ -1,0 +1,118 @@
+{
+  "efficientnet_b0": {
+    "best_epoch": 16,
+    "best_val_f1": 0.9874868787255494,
+    "test_accuracy": 0.7766497461928934,
+    "test_macro_f1": 0.748511801283676,
+    "confusion_matrix": [
+      [
+        25,
+        59,
+        15,
+        1
+      ],
+      [
+        0,
+        115,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        101,
+        0
+      ],
+      [
+        0,
+        3,
+        6,
+        65
+      ]
+    ],
+    "per_class": {
+      "glioma_tumor": {
+        "precision": 0.8928571428571429,
+        "recall": 0.25,
+        "f1-score": 0.390625,
+        "support": 100.0
+      },
+      "meningioma_tumor": {
+        "precision": 0.6460674157303371,
+        "recall": 1.0,
+        "f1-score": 0.7849829351535836,
+        "support": 115.0
+      },
+      "no_tumor": {
+        "precision": 0.8278688524590164,
+        "recall": 0.9619047619047619,
+        "f1-score": 0.8898678414096917,
+        "support": 105.0
+      },
+      "pituitary_tumor": {
+        "precision": 0.9848484848484849,
+        "recall": 0.8783783783783784,
+        "f1-score": 0.9285714285714286,
+        "support": 74.0
+      }
+    }
+  },
+  "resnet18": {
+    "best_epoch": 10,
+    "best_val_f1": 0.9776747167795414,
+    "test_accuracy": 0.7791878172588832,
+    "test_macro_f1": 0.756437600807479,
+    "confusion_matrix": [
+      [
+        33,
+        37,
+        29,
+        1
+      ],
+      [
+        0,
+        113,
+        2,
+        0
+      ],
+      [
+        3,
+        0,
+        102,
+        0
+      ],
+      [
+        0,
+        6,
+        9,
+        59
+      ]
+    ],
+    "per_class": {
+      "glioma_tumor": {
+        "precision": 0.9166666666666666,
+        "recall": 0.33,
+        "f1-score": 0.4852941176470588,
+        "support": 100.0
+      },
+      "meningioma_tumor": {
+        "precision": 0.7243589743589743,
+        "recall": 0.9826086956521739,
+        "f1-score": 0.8339483394833949,
+        "support": 115.0
+      },
+      "no_tumor": {
+        "precision": 0.7183098591549296,
+        "recall": 0.9714285714285714,
+        "f1-score": 0.8259109311740891,
+        "support": 105.0
+      },
+      "pituitary_tumor": {
+        "precision": 0.9833333333333333,
+        "recall": 0.7972972972972973,
+        "f1-score": 0.8805970149253731,
+        "support": 74.0
+      }
+    }
+  }
+}
