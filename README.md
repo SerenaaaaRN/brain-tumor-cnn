@@ -2,12 +2,22 @@
 
 Klasifikasi 4 kelas tumor otak dari citra MRI: `glioma_tumor`, `meningioma_tumor`, `no_tumor`, dan `pituitary_tumor`. Training dijalankan di Kaggle; repo ini berisi kode notebook, artifact pendukung, dan aplikasi Gradio untuk inference.
 
+## Visual
+
+### Antarmuka Aplikasi
+
+![Tampilan Antarmuka Gradio Brain Tumor CNN](static/ui.png)
+
+### Video Demo
+
+![Video Demo Aplikasi Brain Tumor CNN](static/demo.gif)
+
 ## Hasil
 
-| Model | Params | Best val macro-F1 | Best epoch | Test accuracy | Test macro-F1 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| EfficientNet-B0 | 4.012.672 | 0,9875 | 16 | 0,7766 | 0,7485 |
-| ResNet-18 | 11.178.564 | 0,9777 | 10 | 0,7792 | 0,7564 |
+| Model           |     Params | Best val macro-F1 | Best epoch | Test accuracy | Test macro-F1 |
+| --------------- | ---------: | ----------------: | ---------: | ------------: | ------------: |
+| EfficientNet-B0 |  4.012.672 |            0,9875 |         16 |        0,7766 |        0,7485 |
+| ResNet-18       | 11.178.564 |            0,9777 |         10 |        0,7792 |        0,7564 |
 
 EfficientNet-B0 dipakai sebagai model final karena ~2,8x lebih ringan dan val macro-F1 lebih tinggi. ResNet unggul 0,0079 di test, tapi selisih itu sebesar variasi antar-run, jadi kedua model dibaca setara.
 

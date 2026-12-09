@@ -11,3 +11,4 @@ wheels/
 .venv
 docs
 /model/*.pt
+data

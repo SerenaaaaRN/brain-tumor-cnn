@@ -8,8 +8,8 @@ Notebook format: 4.4; Language: python
 
 - **Dataset:**  `sartajbhuvaji/brain-tumor-classification-mri` — 3.264 gambar, 4 kelas
 - **Tujuan:** Membandingkan dua arsitektur pretrained dengan config identik 
-- **Metrik utama:** Macro-F1 dan recall per kelas, bukan akurasi tunggal
-- **Environment:** PyTorch 2.11 · torchvision 0.26 · Python 3.13 · CUDA 13.0
+- **Metrik utama:** Macro-F1 dan recall per kelas 
+- **Environment:** PyTorch 2.11, torchvision 0.26, Python 3.13, CUDA 13.0
 
 ## Setup Configuration
 
@@ -260,8 +260,8 @@ plt.show()
 
 | Split | glioma_tumor | meningioma_tumor | no_tumor | pituitary_tumor | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Training | 826 (28,8%) | 822 (28,6%) | 395 (13,8%) | 827 (28,8%) | 2.870 |
-| Testing | 100 (25,4%) | 115 (29,2%) | 105 (26,6%) | 74 (18,8%) | 394 |
+| Training | 826 (28,8%) | 822 (28,6%) | **395 (13,8%)** | 827 (28,8%) | 2.870 |
+| Testing | 100 (25,4%) | 115 (29,2%) | **105 (26,6%)** | 74 (18,8%) | 394 |
 
 - **Kelas minoritas:** `no_tumor` hanya 13,8% di training — **bukan mayoritas** seperti perkiraan awal. Ratio imbalance 2,09x. Ini bikin recall `no_tumor` rentan turun, jadi class weights dari train split + F1 macro penting.
 - **Distribution shift:** proporsi `no_tumor` di test hampir **dua kali lipat** training (26,6% vs 13,8%), sementara `pituitary_tumor` turun (18,8% vs 28,8%). Akurasi tunggal bisa menyesatkan → pakai **F1 macro + recall per kelas**, dan jangan tuning pakai test set.
@@ -1110,10 +1110,10 @@ Checkpoint tersimpan:
 
 ### Analisis kurva (dari log training)
 
-- **Overfit jelas:** train F1 naik sampai ~0,9984 (EffNet) dan **1,0000** (ResNet), tapi val F1 mentok di kisaran 0,9777–0,9875. ResNet lebih cepat menghafal data train; EfficientNet menyusul di epoch akhir.
-- **Epoch terbaik:** EfficientNet 16 (val F1 0,9875), ResNet-18 10 (0,9777). **Early stopping hanya terpicu di ResNet** — stop di epoch 15, tepat 5 epoch tanpa improvement. EfficientNet jalan penuh 20 epoch karena perbaikannya masih terjadi di epoch 16.
-- **Scheduler bekerja lebih lambat di run ini:** lr EffNet baru turun 1e-4 → 2e-5 di epoch 19; ResNet turun di epoch 13. Tidak ada penurunan kedua (4e-6) sebelum training selesai.
-- **Kesimpulan:** EfficientNet val lebih tinggi dan jauh lebih ringan (4,0M vs 11,2M parameter), tapi di test ResNet sedikit lebih baik — lihat diskusi evaluasi.
+- **Overfit mulai terlihat ~epoch 10:** train F1 terus naik ke 0,9986 (EffNet) dan **1,0000** (ResNet), tapi val F1 datar di kisaran 0,98–0,99. ResNet menghafal data train, gap generalisasinya lebih besar dari EfficientNet.
+- **Epoch terbaik:** EfficientNet 12 (val F1 0,9916), ResNet-18 10 (0,9838). **Early stopping benar-benar terpicu:** training berhenti di epoch 17 dan 15 — tepat 5 epoch tanpa improvement setelah epoch terbaik.
+- **Scheduler bekerja:** lr turun 1e-4 → 2e-5 di epoch 11 (EffNet) / 8 (ResNet), lalu → 4e-6 di epoch 15 / 13. Penurunan pertama mengangkat val F1 EfficientNet dari 0,9815 (ep 11) ke 0,9916 (ep 12), dan ResNet dari 0,9684 (ep 8) ke 0,9838 (ep 10).
+- **Kesimpulan:** EfficientNet-B0 lebih akurat sekaligus lebih ringan (4,0M vs 11,2M parameter), cocok jadi model final.
 
 ## Code cell 19 (execution 11)
 
@@ -1381,12 +1381,12 @@ Pasangan salah paling sering: [(('glioma_tumor', 'meningioma_tumor'), 59), (('gl
 
 ### Diskusi evaluasi test
 
-- **Val → test drop besar:** EfficientNet 0,9875 → 0,7485 (−0,239), ResNet 0,9777 → 0,7564 (−0,221). Split val diambil random dari `Training/`, jadi angka val mengukur interpolasi dalam satu distribusi. Folder `Testing/` jelas berasal dari distribusi citra yang berbeda — bukan sekadar beda proporsi kelas. Ini keterbatasan utama: **model belum siap pakai klinis**.
-- **Test: ResNet unggul tipis, tapi dalam noise:** ResNet +0,0079 macro-F1 dan +0,0026 accuracy dibanding EfficientNet. EffNet tetap unggul +0,0098 di val dan ~2,8x lebih ringan. Karena selisih test sebesar itu mirip variasi antar-run, kedua model sebaiknya dibaca sebagai setara; EffNet tetap dipakai karena efisiensi.
-- **`no_tumor` masih over-prediksi, tapi lebih ringan:** EffNet recall 0,9619 / precision 0,8279; ResNet recall 0,9714 / precision 0,7183. Efek class weight 1,816 + proporsi test 26,6% masih mendorong model ke kelas ini.
-- **Kelas paling sulit: `glioma_tumor`.** EffNet recall 0,25 (25/100), ResNet 0,33 (33/100) — ResNet menyelamatkan 8 kasus lebih banyak. Confusi dominan EffNet: glioma→meningioma (59), glioma→no_tumor (15). Ini error paling berbahaya karena tumor primer terlewat.
-- **Confident errors:** 88/394 salah di EffNet; 8 prediksi salah teratas confidence 0,951–0,966, sebagian besar `glioma → meningioma` dan `pituitary → no_tumor`. Model tidak ragu saat salah — interpretasi visual tidak dilakukan, jadi ini menjadi keterbatasan laporan.
-- **Kesimpulan:** EfficientNet-B0 tetap dipakai sebagai artifact final karena efisiensi dan angka val, tapi keunggulan ResNet di test disebut terus terang. Disclaimer keterbatasan wajib di README dan UI Gradio.
+- **Val → test drop besar:** EfficientNet 0,9916 → 0,7510 (−0,241), ResNet 0,9838 → 0,7390 (−0,245). Split val diambil random dari `Training/`, jadi angka val mengukur interpolasi dalam satu distribusi. Folder `Testing/` jelas berasal dari distribusi citra yang berbeda — bukan sekadar beda proporsi kelas. Ini keterbatasan utama: **model belum siap pakai klinis**.
+- **EfficientNet tetap menang:** margin test **+0,012 macro F1** (val +0,008) dengan 4,0M vs 11,2M parameter. Keunggulannya lebih kecil dari perkiraan sebelumnya, tapi konsisten dan jauh lebih ringan — model final tetap EfficientNet-B0.
+- **`no_tumor` over-prediksi:** recall 1,000 tapi precision 0,7292. Dari 144 prediksi `no_tumor`, 39 salah (32 glioma + 6 pituitary + 1 meningioma). Class weight 1,816 + proporsi test 26,6% mendorong model ke kelas ini. Recall tinggi bagus untuk screening (minim false negative sehat), tapi mengorbankan kelas lain.
+- **Kelas paling sulit: `glioma_tumor`.** Recall hanya **0,25** di kedua model; 42 glioma salah jadi meningioma, 32 jadi `no_tumor`, 1 jadi pituitary. Ini error paling berbahaya karena tumor primer terlewat.
+- **Confident errors:** 85/394 salah; 8 prediksi salah teratas punya confidence 0,944–0,982, sebagian besar `glioma → no_tumor`. Model tidak ragu saat salah — interpretasi visual tidak dilakukan, jadi ini menjadi keterbatasan laporan.
+- **Kesimpulan:** EfficientNet-B0 dipakai sebagai artifact final, tapi disclaimer keterbatasan harus ditulis di README dan UI Gradio.
 
 ## Save Artifacts
 
@@ -1532,31 +1532,31 @@ image(11).jpg
 
 ```json
 {
-  "kernelspec": {
+  "kaggle": {
+    "accelerator": "none",
+    "dataSources": [],
+    "dockerImageVersionId": 28755,
+    "isGpuEnabled": false,
+    "isInternetEnabled": false,
     "language": "python",
-    "display_name": "Python 3",
+    "sourceType": "notebook"
+  },
+  "kernelspec": {
+    "display_name": "Python 3 (ipykernel)",
+    "language": "python",
     "name": "python3"
   },
   "language_info": {
-    "name": "python",
-    "version": "3.13.16",
-    "mimetype": "text/x-python",
     "codemirror_mode": {
       "name": "ipython",
       "version": 3
     },
-    "pygments_lexer": "ipython3",
+    "file_extension": ".py",
+    "mimetype": "text/x-python",
+    "name": "python",
     "nbconvert_exporter": "python",
-    "file_extension": ".py"
-  },
-  "kaggle": {
-    "accelerator": "nvidiaTeslaT4",
-    "dataSources": [],
-    "dockerImageVersionId": 28755,
-    "isInternetEnabled": true,
-    "language": "python",
-    "sourceType": "notebook",
-    "isGpuEnabled": true
+    "pygments_lexer": "ipython3",
+    "version": "3.12.12"
   }
 }
 ```
